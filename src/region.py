@@ -14,6 +14,9 @@ class Region:
         self._risk_level = "Not Evaluated"
         self._risk_score = 0
 
+        self.predicted_burned_area = None
+        self.prediction_status = "Not Predicted"
+
     # Encapsulation: controlled access to risk level
 
     @property
@@ -56,5 +59,31 @@ class Region:
             "Wind": self.wind,
             "Rainfall": self.rainfall,
             "Risk Score": self.risk_score,
-            "Risk Level": self.risk_level
+            "Risk Level": self.risk_level,
+            "Predicted Burned Area": self.predicted_burned_area,
+            "Prediction Status": self.prediction_status
         }
+
+    def update_prediction(self, burned_area):
+
+        if burned_area < 0:
+            raise ValueError("Burned area cannot be negative")
+
+        self.predicted_burned_area = burned_area
+        self.prediction_status = "Predicted"
+
+    def calculate_risk(self):
+        score = 0
+        score += min(max((self.temperature - 10) / 30, 0), 1) * 35
+        score += (1 - self.humidity / 100) * 30
+        score += min(self.wind / 20, 1) * 20
+        score += max(0, 1 - self.rainfall / 10) * 15
+
+        if score >= 70:
+            level = "High"
+        elif score >= 40:
+            level = "Medium"
+        else:
+            level = "Low"
+
+        self.update_risk(round(score), level)
