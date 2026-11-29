@@ -12,9 +12,9 @@ r1 = Region(1, "North Forest", 38, 25, 15, 2)
 r2 = Region(2, "South Forest", 30, 65, 8, 10)
 r3 = Region(3, "East Forest", 35, 35, 12, 1)
 
-r1.update_risk(90, "High")
-r2.update_risk(30, "Low")
-r3.update_risk(65, "Medium")
+# r1.update_risk(90, "High")
+# r2.update_risk(30, "Low")
+# r3.update_risk(65, "Medium")
 
 regions = [r1, r2, r3]
 

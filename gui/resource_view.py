@@ -1,22 +1,25 @@
 import customtkinter as ctk
 from tkinter import messagebox
-
+from gui.utils import bring_to_front
 from src.resource import FireEngine, FirefightingTeam, Helicopter
 
 
 class ResourceView:
 
-    def __init__(self, parent, resources, regions):
-
+    def __init__(self, parent, resources, regions, on_change=None):
+        self.on_change = on_change
         self.resources = resources
         self.regions = regions
 
         self.window = ctk.CTkToplevel(parent)
         self.window.title("Resource Management")
         self.window.geometry("850x700")
+        container = ctk.CTkScrollableFrame(self.window)
+        container.pack(fill="both", expand=True)
+        bring_to_front(container, parent)
 
         title = ctk.CTkLabel(
-            self.window,
+            container,
             text="FIREFIGHTING RESOURCE MANAGEMENT",
             font=("Arial", 22, "bold")
         )
@@ -24,14 +27,14 @@ class ResourceView:
 
         # Resource display
         self.resource_display = ctk.CTkTextbox(
-            self.window,
+            container,
             width=750,
             height=220
         )
         self.resource_display.pack(padx=20, pady=10)
 
         # Add resource section
-        add_frame = ctk.CTkFrame(self.window)
+        add_frame = ctk.CTkFrame(container)
         add_frame.pack(fill="x", padx=20, pady=10)
 
         ctk.CTkLabel(
@@ -65,7 +68,7 @@ class ResourceView:
         ).pack(pady=10)
 
         # Assignment section
-        action_frame = ctk.CTkFrame(self.window)
+        action_frame = ctk.CTkFrame(container)
         action_frame.pack(fill="x", padx=20, pady=10)
 
         ctk.CTkLabel(
@@ -86,17 +89,24 @@ class ResourceView:
         )
         self.region_menu.pack(pady=5)
 
-        ctk.CTkButton(
-            action_frame,
-            text="Assign to Region",
-            command=self.assign_resource
-        ).pack(pady=5)
+        button_row = ctk.CTkFrame(action_frame, fg_color="transparent")
+        button_row.pack(pady=10)
 
         ctk.CTkButton(
-            action_frame,
-            text="Release Resource",
+            button_row, text="Assign to Region", width=140,
+            command=self.assign_resource
+        ).pack(side="left", padx=5)
+
+        ctk.CTkButton(
+            button_row, text="Release Resource", width=140,
             command=self.release_resource
-        ).pack(pady=5)
+        ).pack(side="left", padx=5)
+
+        ctk.CTkButton(
+            button_row, text="Release All", width=140,
+            fg_color="#c0392b", hover_color="#962d22",
+            command=self.release_all_resources
+        ).pack(side="left", padx=5)
 
         self.refresh_resources()
 
@@ -131,6 +141,15 @@ class ResourceView:
         self.region_menu.configure(
             values=region_names if region_names else ["No regions"]
         )
+        if self.resource_menu.get() not in resource_names:
+            self.resource_menu.set(
+                resource_names[0] if resource_names else "No resources"
+            )
+
+        if self.region_menu.get() not in region_names:
+            self.region_menu.set(
+                region_names[0] if region_names else "No regions"
+            )
 
     def add_resource(self):
 
@@ -139,6 +158,8 @@ class ResourceView:
 
             if not name:
                 raise ValueError("Enter a resource name.")
+            if any(r.name.lower() == name.lower() for r in self.resources):
+                raise ValueError("A resource with this name already exists.")
 
             capacity = int(self.capacity_entry.get())
 
@@ -170,7 +191,7 @@ class ResourceView:
             self.resources.append(resource)
 
             self.refresh_resources()
-
+            self.notify()
             messagebox.showinfo(
                 "Success", "Resource added successfully."
             )
@@ -212,7 +233,7 @@ class ResourceView:
             )
 
         self.refresh_resources()
-
+        self.notify()
     def release_resource(self):
 
         resource_name = self.resource_menu.get()
@@ -237,7 +258,32 @@ class ResourceView:
         resource.release_resource()
 
         self.refresh_resources()
-
+        self.notify()
         messagebox.showinfo(
             "Success", "Resource released successfully."
         )
+    def release_all_resources(self):
+
+        assigned = [r for r in self.resources if not r.available]
+
+        if not assigned:
+            messagebox.showinfo(
+                "Nothing to release",
+                "All resources are already available."
+            )
+            return
+
+        if not messagebox.askyesno(
+            "Release all",
+            f"Release all {len(assigned)} assigned resources?"
+        ):
+            return
+
+        for resource in assigned:
+            resource.release_resource()
+
+        self.refresh_resources()
+        self.notify()
+    def notify(self):
+        if self.on_change:
+            self.on_change()

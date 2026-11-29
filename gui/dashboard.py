@@ -6,7 +6,11 @@ from gui.prediction_view import PredictionView
 from gui.region_view import RegionView
 from gui.resource_view import ResourceView
 from gui.allocation_view import AllocationView
+from matplotlib.patches import Patch
 
+CHART_BG = "#2b2b2b"
+CHART_TEXT = "#e6e6e6"
+LEVEL_COLORS = {"High": "#e74c3c", "Medium": "#f39c12", "Low": "#2ecc71"}
 
 class Dashboard:
 
@@ -46,16 +50,18 @@ class Dashboard:
 
         navigation = [
             ("Dashboard", self.refresh_dashboard),
-            ("Region Management",
-             lambda: RegionView(self.root, self.regions)),
+                        ("Region Management",
+             lambda: RegionView(self.root, self.regions,self.refresh_dashboard)),
             ("Resource Management",
              lambda: ResourceView(
-                 self.root, self.resources, self.regions
+                 self.root, self.resources, self.regions,
+                 self.refresh_dashboard
              )),
             ("Resource Allocation",
              lambda: AllocationView(
                  self.root, self.regions,
-                 self.resources, self.allocator
+                 self.resources, self.allocator,
+                 self.refresh_dashboard
              )),
              ("Wildfire Risk Prediction",
             lambda: PredictionView(
@@ -76,7 +82,7 @@ class Dashboard:
             ).pack(fill="x", padx=15, pady=8)
 
         # Main content
-        self.content = ctk.CTkFrame(self.root, fg_color="transparent")
+        self.content = ctk.CTkScrollableFrame(self.root, fg_color="transparent")
         self.content.grid(
             row=0, column=1, sticky="nsew", padx=25, pady=20
         )
@@ -153,7 +159,7 @@ class Dashboard:
             font=("Arial", 18, "bold")
         ).pack(pady=10)
 
-        self.figure = Figure(figsize=(7, 3.2), dpi=100)
+        self.figure = Figure(figsize=(7, 2.8), dpi=100, facecolor=CHART_BG)
         self.ax = self.figure.add_subplot(111)
 
         self.canvas = FigureCanvasTkAgg(

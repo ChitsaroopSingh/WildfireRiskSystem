@@ -1,16 +1,17 @@
 import customtkinter as ctk
 from tkinter import messagebox
-
+from gui.utils import bring_to_front
 
 class RegionView:
 
-    def __init__(self, parent, regions):
+    def __init__(self, parent, regions, on_change=None):
 
         self.regions = regions
-
+        self.on_change = on_change
         self.window = ctk.CTkToplevel(parent)
         self.window.title("Region Management")
         self.window.geometry("850x650")
+        bring_to_front(self.window, parent)
 
         title = ctk.CTkLabel(
             self.window,
@@ -27,7 +28,7 @@ class RegionView:
         )
         self.region_display.pack(padx=20, pady=10)
 
-        self.refresh_regions()
+        
 
         # Add region section
         add_frame = ctk.CTkFrame(self.window)
@@ -112,6 +113,10 @@ class RegionView:
             command=self.update_region
         ).pack(pady=10)
 
+        self.refresh_regions()
+        self.notify() #1
+        
+
     def refresh_regions(self):
 
         self.region_display.configure(state="normal")
@@ -125,7 +130,12 @@ class RegionView:
                 f"{info}\n\n"
             )
 
-        self.region_display.configure(state="disabled")
+        self.region_menu.configure(
+            values=names if names else ["No regions"]
+        )
+
+        if self.region_menu.get() not in names:
+            self.region_menu.set(names[0] if names else "No regions")
 
         names = [region.name for region in self.regions]
 
@@ -140,6 +150,8 @@ class RegionView:
 
             if not name:
                 raise ValueError("Enter a region name.")
+            if any(r.name.lower() == name.lower() for r in self.regions):
+                raise ValueError("A region with this name already exists.")
 
             temperature = float(self.temp_entry.get())
             humidity = float(self.humidity_entry.get())
@@ -171,6 +183,7 @@ class RegionView:
             self.regions.append(new_region)
 
             self.refresh_regions()
+            self.notify()
 
             messagebox.showinfo(
                 "Success", "Region added successfully."
@@ -205,6 +218,7 @@ class RegionView:
             )
 
             self.refresh_regions()
+            self.notify()
 
             messagebox.showinfo(
                 "Success", "Region updated successfully."
@@ -212,3 +226,7 @@ class RegionView:
 
         except ValueError as error:
             messagebox.showerror("Invalid Input", str(error))
+
+    def notify(self):
+        if self.on_change:
+            self.on_change()

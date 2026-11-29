@@ -1,19 +1,19 @@
 import customtkinter as ctk
 from tkinter import messagebox
-
+from gui.utils import bring_to_front
 
 class AllocationView:
 
-    def __init__(self, parent, regions, resources, allocator):
+    def __init__(self, parent, regions, resources, allocator, on_change=None):
 
         self.regions = regions
         self.resources = resources
         self.allocator = allocator
-
+        self.on_change = on_change
         self.window = ctk.CTkToplevel(parent)
         self.window.title("Resource Allocation")
         self.window.geometry("850x650")
-
+        bring_to_front(self.window, parent)
         title = ctk.CTkLabel(
             self.window,
             text="RESOURCE ALLOCATION",
@@ -86,6 +86,14 @@ class AllocationView:
 
     def run_allocation(self):
 
+        if not any(r.available for r in self.resources):
+            messagebox.showwarning(
+                "No resources",
+                "All resources are already assigned. "
+                "Release some in Resource Management first."
+            )
+            return
+
         # Run the existing allocator
         allocation = self.allocator.allocate(self.regions)
 
@@ -117,3 +125,5 @@ class AllocationView:
             self.result_display.insert("end", "\n")
 
         self.result_display.configure(state="disabled")
+        if self.on_change:
+            self.on_change()

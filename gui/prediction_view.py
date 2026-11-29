@@ -1,6 +1,6 @@
 import customtkinter as ctk
 from tkinter import messagebox
-
+from gui.utils import bring_to_front
 from src.prediction import RiskPredictor
 
 
@@ -14,6 +14,9 @@ class PredictionView:
         self.window = ctk.CTkToplevel(parent)
         self.window.title("Wildfire Risk Prediction")
         self.window.geometry("750x750")
+        bring_to_front(self.window, parent)
+        
+
 
         ctk.CTkLabel(
             self.window,

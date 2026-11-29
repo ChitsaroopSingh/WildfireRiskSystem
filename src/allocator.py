@@ -20,15 +20,30 @@ class ResourceAllocator:
         if not sorted_regions:
             return allocation
 
-        # Distribute resources across regions in priority order
-        for i, resource in enumerate(self.resources):
+                # Resources already assigned (e.g. manually) count toward a region's share
+        counts = {
+            region.name: sum(
+                1 for res in self.resources
+                if res.assigned_region == region.name
+            )
+            for region in sorted_regions
+        }
 
-            if resource.available:
-                region = sorted_regions[i % len(sorted_regions)]
+        # Each free resource goes to the region with the highest
+        # risk per resource it already holds (proportional to risk)
+        for resource in self.resources:
 
-                if resource.assign_resource(region):
-                    allocation[region.name].append(resource.name)
+            if not resource.available:
+                continue
 
+            region = max(
+                sorted_regions,
+                key=lambda r: r.risk_score / (counts[r.name] + 1)
+            )
+
+            if resource.assign_resource(region):
+                allocation[region.name].append(resource.name)
+                counts[region.name] += 1
         return allocation
 
     def display_allocation(self, allocation):

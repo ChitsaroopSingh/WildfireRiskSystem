@@ -2,7 +2,7 @@
 class Region:
 
     def __init__(self, region_id, name, temperature,humidity, wind, rainfall):
-
+        self._validate_environment(humidity, wind, rainfall)
         self.region_id = region_id
         self.name = name
 
@@ -16,6 +16,7 @@ class Region:
 
         self.predicted_burned_area = None
         self.prediction_status = "Not Predicted"
+        self.calculate_risk()
 
     # Encapsulation: controlled access to risk level
 
@@ -30,16 +31,23 @@ class Region:
     def update_environment(self, temperature, humidity,
                            wind, rainfall):
 
-        if not 0 <= humidity <= 100:
-            raise ValueError("Humidity must be between 0 and 100")
-
-        if rainfall < 0 or wind < 0:
-            raise ValueError("Wind and rainfall cannot be negative")
+        self._validate_environment(humidity, wind, rainfall)
 
         self.temperature = temperature
         self.humidity = humidity
         self.wind = wind
         self.rainfall = rainfall
+
+        self.calculate_risk()
+
+    @staticmethod
+    def _validate_environment(humidity, wind, rainfall):
+
+        if not 0 <= humidity <= 100:
+            raise ValueError("Humidity must be between 0 and 100")
+
+        if rainfall < 0 or wind < 0:
+            raise ValueError("Wind and rainfall cannot be negative")
 
     def update_risk(self, score, level):
 
