@@ -16,7 +16,7 @@ class ResourceView:
         self.window.geometry("850x700")
         container = ctk.CTkScrollableFrame(self.window)
         container.pack(fill="both", expand=True)
-        bring_to_front(container, parent)
+        bring_to_front(self.window, parent)
 
         title = ctk.CTkLabel(
             container,

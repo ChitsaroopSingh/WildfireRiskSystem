@@ -3,6 +3,18 @@ class ResourceAllocator:
     def __init__(self, resources):
         self.resources = resources
 
+    MAX_MITIGATION = 0.6
+
+    def residual_risk(self, region):
+        mitigation = sum(
+            res.calculate_mitigation()
+            for res in self.resources
+            if res.assigned_region == region.name
+        )
+        return round(
+            region.risk_score * (1 - min(mitigation, self.MAX_MITIGATION))
+        )
+
     def allocate(self, regions):
 
         # Sort regions from highest to lowest risk

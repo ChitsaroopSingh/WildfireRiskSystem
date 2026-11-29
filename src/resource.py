@@ -28,6 +28,9 @@ class FireResource:
         raise NotImplementedError(
             "Child classes must implement calculate_capacity()"
         )
+    def calculate_mitigation(self):
+        # Fraction of a region's risk this resource offsets (tunable assumption)
+        return 0.10
 
     def get_resource_info(self):
         return {
@@ -48,6 +51,7 @@ class FireEngine(FireResource):
 
     def calculate_capacity(self):
         return str(self.water_capacity) + " litres of water"
+    
 
 
 #child class 2
@@ -59,6 +63,8 @@ class FirefightingTeam(FireResource):
 
     def calculate_capacity(self):
         return str(self.team_size) + " firefighters"
+    def calculate_mitigation(self):
+        return 0.08
 
 
 #child class 3
@@ -70,3 +76,6 @@ class Helicopter(FireResource):
 
     def calculate_capacity(self):
         return str(self.water_dropping_capacity) + " litres per drop"
+
+    def calculate_mitigation(self):
+        return 0.15

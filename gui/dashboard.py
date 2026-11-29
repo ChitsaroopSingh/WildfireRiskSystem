@@ -227,22 +227,62 @@ class Dashboard:
 
         # Update chart
         self.ax.clear()
+        self.ax.set_facecolor(CHART_BG)
 
-        names = [region.name for region in self.regions]
-        scores = [region.risk_score for region in self.regions]
+        for side in ("top", "right"):
+            self.ax.spines[side].set_visible(False)
+        for side in ("left", "bottom"):
+            self.ax.spines[side].set_color("#555555")
+        self.ax.tick_params(colors=CHART_TEXT)
 
-        if names:
-            self.ax.bar(names, scores)
-            self.ax.set_ylim(0, 100)
-            self.ax.set_ylabel("Risk Score")
-            self.ax.set_xlabel("Forest Regions")
-            self.ax.tick_params(axis="x", rotation=15)
+        if self.regions:
+            names = [r.name for r in self.regions]
+            base = [r.risk_score for r in self.regions]
+            residual = [self.allocator.residual_risk(r) for r in self.regions]
+            colors = [LEVEL_COLORS.get(r.risk_level, "#7f8c8d")
+                      for r in self.regions]
+
+            x = range(len(names))
+            w = 0.38
+            b1 = self.ax.bar([i - w / 2 for i in x], base, w, color=colors)
+            b2 = self.ax.bar([i + w / 2 for i in x], residual, w,
+                             color="#5dade2")
+
+            for bars in (b1, b2):
+                for bar in bars:
+                    self.ax.text(
+                        bar.get_x() + bar.get_width() / 2,
+                        bar.get_height() + 1.5,
+                        str(int(bar.get_height())),
+                        ha="center", va="bottom",
+                        color=CHART_TEXT, fontsize=9
+                    )
+
+            self.ax.axhline(40, ls="--", lw=0.8, color="#888888")
+            self.ax.axhline(70, ls="--", lw=0.8, color="#888888")
+            self.ax.set_xticks(list(x))
+            self.ax.set_xticklabels(
+                names, color=CHART_TEXT,
+                rotation=15 if len(names) > 4 else 0
+            )
+            self.ax.set_ylim(0, 110)
+            self.ax.set_ylabel("Risk score", color=CHART_TEXT)
+            self.ax.yaxis.grid(True, color="#3a3a3a")
+            self.ax.set_axisbelow(True)
+            self.ax.legend(
+                handles=[
+                    Patch(color=LEVEL_COLORS["High"], label="High"),
+                    Patch(color=LEVEL_COLORS["Medium"], label="Medium"),
+                    Patch(color=LEVEL_COLORS["Low"], label="Low"),
+                    Patch(color="#5dade2", label="After resources"),
+                ],
+                loc="lower center", bbox_to_anchor=(0.5, 1.0),
+                ncol=4, frameon=False, labelcolor=CHART_TEXT, fontsize=9
+            )
         else:
             self.ax.text(
-                0.5, 0.5,
-                "No regions available",
-                ha="center",
-                va="center"
+                0.5, 0.5, "No regions available",
+                ha="center", va="center", color=CHART_TEXT
             )
 
         self.figure.tight_layout()
